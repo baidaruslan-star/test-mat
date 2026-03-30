@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Ділення десяткових дробів</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+        
+        #timer { position: sticky; top: 0; background: #87CEEB; color: #b91c1c; padding: 10px; text-align: center; font-weight: bold; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; z-index: 100; }
+        
+        .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .user-info input { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .question-block { margin-bottom: 20px; padding: 15px; border-radius: 8px; border-left: 5px solid #ccc; transition: 0.3s; }
+        .question-text { font-weight: 600; margin-bottom: 10px; }
+        label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; }
+        label:hover { background: #f0f0f0; }
+        
+        .correct-bg { background-color: #dcfce7 !important; border-left-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-left-color: #ef4444 !important; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; color: white; min-width: 150px; }
+        .submit-btn { background: #4f46e5; }
+        .reset-btn { background: #6b7280; }
+        
+        #result-summary { margin-top: 25px; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; display: none; border-radius: 8px; background: #eef2ff; color: #312e81; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="timer">Залишилося часу: 45:00</div>
+    <h1>Тест: Ділення десяткових дробів</h1>
+
+    <div class="user-info">
+        <label><b>Прізвище та ім'я учня:</b></label>
+        <input type="text" id="studentName" placeholder="Введіть ваше ім'я">
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <div class="btn-group">
+            <button type="button" class="submit-btn" onclick="finishQuiz()">Завершити та відправити</button>
+            <button type="button" class="reset-btn" onclick="resetQuiz()">Скинути тест</button>
+        </div>
+    </form>
+    <div id="result-summary"></div>
+</div>
+
+<script>
+   const questions = [
+    // ПОЧАТКОВИЙ РІВЕНЬ (ділення на натуральне число та розрядні одиниці)
+    { q: "Виконайте ділення: 4,8 : 2", a: ["2,4", "0,24", "24", "2,04"], c: 0 },
+    { q: "Чому дорівнює частка 7,5 : 10?", a: ["75", "0,75", "0,075", "7,05"], c: 1 },
+    { q: "Обчисліть: 0,36 : 6", a: ["0,6", "6", "0,06", "0,006"], c: 2 },
+
+    // СЕРЕДНІЙ РІВЕНЬ (ділення на десятковий дріб та рівняння)
+    { q: "Виконайте ділення: 2,4 : 0,6", a: ["0,4", "40", "4", "0,04"], c: 2 },
+    { q: "Розв'яжіть рівняння: 4x = 1,2", a: ["0,3", "3", "0,48", "0,03"], c: 0 },
+    { q: "Обчисліть: 1,25 : 0,5", a: ["25", "2,5", "0,25", "0,5"], c: 1 },
+
+    // ДОСТАТНІЙ РІВЕНЬ (текстові задачі та порядок дій)
+    { q: "Знайдіть сторону квадрата, периметр якого дорівнює 10,2 см.", a: ["2,55 см", "5,1 см", "2,6 см", "3,4 см"], c: 0 },
+    { q: "Поїзд проїхав 132,6 км за 2,6 години. Яка швидкість поїзда?", a: ["52 км/год", "50,1 км/год", "51 км/год", "51,5 км/год"], c: 2 },
+    { q: "Обчисліть: (3,1 + 1,7) : 0,8", a: ["0,6", "60", "4,8", "6"], c: 3 },
+
+    // ВИСОКИЙ РІВЕНЬ (складні рівняння та багатоходові задачі)
+    { q: "Розв'яжіть рівняння: 1,2(x + 0,5) = 3,6", a: ["2,5", "3,5", "1,5", "2,1"], c: 0 },
+    { q: "Площа прямокутника 14,7 см², а одна з його сторін 4,2 см. Знайдіть периметр прямокутника.", a: ["14,4 см", "15,4 см", "7,7 см", "12,6 см"], c: 1 },
+    { q: "Відстань 15,3 км велосипедист подолав за 1,5 год. За скільки годин він подолає 20,4 км з тією самою швидкістю?", a: ["1,8 год", "2,2 год", "2,1 год", "2 год"], c: 3 }
+];
+
+
+
+
+    let timeLeft = 2700; 
+    const timerElement = document.getElementById('timer');
+
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerElement.innerHTML = `Залишилося часу: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("Час вичерпано!");
+            finishQuiz();
+        }
+        timeLeft--;
+    }, 1000);
+
+    function renderQuiz() {
+        const quizContent = document.getElementById('quiz-content');
+        quizContent.innerHTML = '';
+        questions.forEach((item, index) => {
+            let optionsHtml = item.a.map((ans, i) => 
+                `<label><input type="radio" name="q${index}" value="${i}"> ${ans}</label>`
+            ).join('');
+            quizContent.innerHTML += `
+                <div class="question-block" id="block-${index}">
+                    <p class="question-text">${index + 1}. ${item.q}</p>
+                    ${optionsHtml}
+                </div>`;
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const block = document.getElementById(`block-${index}`);
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            block.classList.remove('correct-bg', 'wrong-bg');
+            if (selected) {
+                if (parseInt(selected.value) === item.c) {
+                    score++;
+                    block.classList.add('correct-bg');
+                } else {
+                    block.classList.add('wrong-bg');
+                }
+            } else {
+                block.classList.add('wrong-bg');
+            }
+        });
+        return score;
+    }
+
+    async function finishQuiz() {
+        const name = document.getElementById('studentName').value;
+        if (!name) {
+            alert("Будь ласка, введіть прізвище та ім'я!");
+            return;
+        }
+
+        clearInterval(timerInterval);
+        const score = checkAnswers();
+        const res = document.getElementById('result-summary');
+        res.style.display = 'block';
+        res.innerHTML = `Тест завершено! Ваш результат: ${score} з 12. Дані відправляються...`;
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxcnsBeKNBTjaePCtEg_1VlFdtwuIEnT6LOwa5swQwvxAl50PiAACeriS-LCva3CbRHHQ/exec';
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "student_name": name, "score": score })
+            });
+            res.innerHTML += `<br><span style="color:green">Дані успішно збережено!</span>`;
+        } catch (error) {
+            console.error('Помилка відправки:', error);
+            res.innerHTML += `<br><span style="color:red">Помилка відправки.</span>`;
+        }
+    }
+
+    function resetQuiz() {
+        if(confirm("Ви впевнені, що хочете почати спочатку?")) {
+            location.reload();
+        }
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
+

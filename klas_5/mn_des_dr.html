@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Множення десяткових дробів</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+        
+        #timer { position: sticky; top: 0; background: #87CEEB; color: #b91c1c; padding: 10px; text-align: center; font-weight: bold; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; z-index: 100; }
+        
+        .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .user-info input { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .question-block { margin-bottom: 20px; padding: 15px; border-radius: 8px; border-left: 5px solid #ccc; transition: 0.3s; }
+        .question-text { font-weight: 600; margin-bottom: 10px; }
+        label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; }
+        label:hover { background: #f0f0f0; }
+        
+        .correct-bg { background-color: #dcfce7 !important; border-left-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-left-color: #ef4444 !important; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; color: white; min-width: 150px; }
+        .submit-btn { background: #4f46e5; }
+        .reset-btn { background: #6b7280; }
+        
+        #result-summary { margin-top: 25px; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; display: none; border-radius: 8px; background: #eef2ff; color: #312e81; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="timer">Залишилося часу: 45:00</div>
+    <h1>Тест: Множення десяткових дробів</h1>
+
+    <div class="user-info">
+        <label><b>Прізвище та ім'я учня:</b></label>
+        <input type="text" id="studentName" placeholder="Введіть ваше ім'я">
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <div class="btn-group">
+            <button type="button" class="submit-btn" onclick="finishQuiz()">Завершити та відправити</button>
+            <button type="button" class="reset-btn" onclick="resetQuiz()">Скинути тест</button>
+        </div>
+    </form>
+    <div id="result-summary"></div>
+</div>
+
+<script>
+    const questions = [
+  // Початковий рівень (1–4)
+  {
+    q: "Обчисліть: 2,5 × 2",
+    a: ["5", "4,5", "6", "5,5"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 3,2 × 3",
+    a: ["9,6", "8,6", "6,9", "9,3"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 4,0 × 0,5",
+    a: ["2", "2,5", "1,5", "0,2"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 6,1 × 1",
+    a: ["6,1", "6", "7,1", "5,1"],
+    c: 0
+  },
+
+  // Середній рівень (5–8)
+  {
+    q: "Обчисліть: 2,3 × 4,0",
+    a: ["9,2", "8,2", "6,3", "10,2"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 1,5 × 2,4",
+    a: ["3,6", "2,6", "4,6", "3,0"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 0,6 × 0,5",
+    a: ["0,3", "0,11", "0,35", "0,25"],
+    c: 0
+  },
+  {
+    q: "Обчисліть: 3,25 × 2",
+    a: ["6,5", "5,5", "7,5", "6"],
+    c: 0
+  },
+
+  // Достатній рівень (9–10)
+  {
+    q: "Знайдіть значення виразу: (2,5 × 4) + 1,2",
+    a: ["11,2", "10,2", "12,2", "9,2"],
+    c: 0
+  },
+  {
+    q: "Обчисліть найзручнішим способом: 0,25 × 8 × 4",
+    a: ["8", "6", "4", "10"],
+    c: 0
+  },
+
+  // Високий рівень (11–12)
+  {
+    q: "Розв'яжіть рівняння: x × 2,5 = 10",
+    a: ["4", "5", "2,5", "3"],
+    c: 0
+  },
+  {
+    q: "Ціна 1 кг яблук 12,5 грн. Скільки коштують 3,2 кг яблук?",
+    a: ["40 грн", "35 грн", "45 грн", "30 грн"],
+    c: 0
+  }
+];
+
+
+
+    let timeLeft = 2700; 
+    const timerElement = document.getElementById('timer');
+
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerElement.innerHTML = `Залишилося часу: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("Час вичерпано!");
+            finishQuiz();
+        }
+        timeLeft--;
+    }, 1000);
+
+    function renderQuiz() {
+        const quizContent = document.getElementById('quiz-content');
+        quizContent.innerHTML = '';
+        questions.forEach((item, index) => {
+            let optionsHtml = item.a.map((ans, i) => 
+                `<label><input type="radio" name="q${index}" value="${i}"> ${ans}</label>`
+            ).join('');
+            quizContent.innerHTML += `
+                <div class="question-block" id="block-${index}">
+                    <p class="question-text">${index + 1}. ${item.q}</p>
+                    ${optionsHtml}
+                </div>`;
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const block = document.getElementById(`block-${index}`);
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            block.classList.remove('correct-bg', 'wrong-bg');
+            if (selected) {
+                if (parseInt(selected.value) === item.c) {
+                    score++;
+                    block.classList.add('correct-bg');
+                } else {
+                    block.classList.add('wrong-bg');
+                }
+            } else {
+                block.classList.add('wrong-bg');
+            }
+        });
+        return score;
+    }
+
+    async function finishQuiz() {
+        const name = document.getElementById('studentName').value;
+        if (!name) {
+            alert("Будь ласка, введіть прізвище та ім'я!");
+            return;
+        }
+
+        clearInterval(timerInterval);
+        const score = checkAnswers();
+        const res = document.getElementById('result-summary');
+        res.style.display = 'block';
+        res.innerHTML = `Тест завершено! Ваш результат: ${score} з 12. Дані відправляються...`;
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxcnsBeKNBTjaePCtEg_1VlFdtwuIEnT6LOwa5swQwvxAl50PiAACeriS-LCva3CbRHHQ/exec';
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "student_name": name, "score": score })
+            });
+            res.innerHTML += `<br><span style="color:green">Дані успішно збережено!</span>`;
+        } catch (error) {
+            console.error('Помилка відправки:', error);
+            res.innerHTML += `<br><span style="color:red">Помилка відправки.</span>`;
+        }
+    }
+
+    function resetQuiz() {
+        if(confirm("Ви впевнені, що хочете почати спочатку?")) {
+            location.reload();
+        }
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
+

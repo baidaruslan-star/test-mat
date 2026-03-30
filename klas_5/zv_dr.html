@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Звичайні дроби</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+}
+
+/* Таймер */
+#timer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #87CEEB;
+    color: #b91c1c;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    z-index: 999;
+}
+
+/* Контейнер */
+.container {
+    max-width: 700px;
+    margin: 80px auto 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+/* Заголовок */
+h1 {
+    text-align: center;
+}
+
+/* Блок учня */
+.user-info {
+    margin-bottom: 20px;
+}
+
+.user-info input {
+    width: 100%;
+    padding: 10px;
+}
+
+/* Питання */
+.question-block {
+    margin-bottom: 20px;
+    padding: 15px;
+    border-left: 5px solid #ccc;
+}
+
+.question-text {
+    font-weight: bold;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+/* Варіанти */
+label {
+    display: block;
+    padding: 6px;
+}
+
+/* Дроби (перероблено під Safari) */
+.f {
+    display: inline-block;
+    text-align: center;
+    margin: 0 3px;
+}
+
+.f span {
+    display: block;
+}
+
+.f span:first-child {
+    border-bottom: 1px solid black;
+}
+
+/* Кнопки */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+/* Результат */
+#result-summary {
+    margin-top: 20px;
+    font-size: 20px;
+    text-align: center;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="timer">Залишилося часу: 45:00</div>
+
+<div class="container">
+<h1>Тест: Звичайні дроби</h1>
+
+<div class="user-info">
+<label>Прізвище та ім'я:</label>
+<input type="text" id="studentName">
+</div>
+
+<form id="quizForm">
+<div id="quiz-content"></div>
+
+<button type="button" onclick="finishQuiz()">Завершити</button>
+<button type="button" onclick="resetQuiz()">Скинути</button>
+</form>
+
+<div id="result-summary"></div>
+</div>
+
+<script>
+// Дріб
+function frac(n, d) {
+    return '<span class="f"><span>' + n + '</span><span>' + d + '</span></span>';
+}
+
+// Питання
+const questions = [
+{ q: `Яке число у дробі ${frac(5,9)} є знаменником?`, a: ["5","9","14","4"], c:1 },
+{ q: `Яку частину години становить 17 хвилин?`, a: [frac(17,100), frac(60,17), frac(17,60), frac(1,17)], c:2 },
+{ q: `Який із дробів є правильним?`, a: [frac(7,3), frac(5,5), frac(2,9), frac(11,8)], c:2 },
+
+{ q: `Обчисліть: ${frac(5,13)} + ${frac(4,13)}`, a: [frac(9,26), frac(1,13), frac(9,13), frac(20,13)], c:2 },
+{ q: `1 - ${frac(4,11)} = ?`, a: [frac(7,11), frac(5,11), frac(1,11), frac(11,4)], c:0 },
+{ q: `Порівняйте ${frac(6,13)} і ${frac(6,11)}`, a: [`>`,`<`,`=`,`неможливо`], c:1 },
+
+{ q: `Знайдіть ${frac(3,4)} від 36`, a: ["48","9","27","12"], c:2 },
+{ q: `Знайдіть число: ${frac(2,5)} = 20`, a: ["50","8","100","40"], c:0 },
+{ q: `x - ${frac(5,18)} = ${frac(7,18)}`, a: [frac(2,18), frac(12,36), frac(12,18), "1"], c:2 },
+
+{ q: `У класі 30 учнів, ${frac(2,5)} — хлопці. Скільки дівчат?`, a: ["12","18","15","20"], c:1 },
+{ q: `4/9 шляху, решта 20 км. Весь шлях?`, a: ["36","45","54","40"], c:0 },
+{ q: `Коли ${frac('x',5)} правильний, а ${frac(3,'x')} неправильний?`, a: ["1,2,3","3,4,5","1,2","4,5"], c:0 }
+];
+
+// Рендер (БЕЗ innerHTML +=)
+function renderQuiz() {
+    const container = document.getElementById("quiz-content");
+    container.innerHTML = "";
+
+    questions.forEach((q, index) => {
+        const block = document.createElement("div");
+        block.className = "question-block";
+
+        const title = document.createElement("div");
+        title.className = "question-text";
+        title.innerHTML = (index+1) + ". " + q.q;
+
+        block.appendChild(title);
+
+        q.a.forEach((ans, i) => {
+            const label = document.createElement("label");
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "q" + index;
+            input.value = i;
+
+            label.appendChild(input);
+            label.innerHTML += " " + ans;
+
+            block.appendChild(label);
+        });
+
+        container.appendChild(block);
+    });
+}
+
+// Перевірка
+function checkAnswers() {
+    let score = 0;
+
+    questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name=q${i}]:checked`);
+        if (selected && parseInt(selected.value) === q.c) {
+            score++;
+        }
+    });
+
+    return score;
+}
+
+// Завершення
+function finishQuiz() {
+    const name = document.getElementById("studentName").value;
+    if (!name) {
+        alert("Введіть ім'я");
+        return;
+    }
+
+    const score = checkAnswers();
+    const res = document.getElementById("result-summary");
+
+    res.style.display = "block";
+    res.innerHTML = `Результат: ${score} з 12`;
+}
+
+// Скидання
+function resetQuiz() {
+    location.reload();
+}
+
+// Таймер
+let timeLeft = 2700;
+
+setInterval(() => {
+    let m = Math.floor(timeLeft/60);
+    let s = timeLeft % 60;
+
+    document.getElementById("timer").innerHTML =
+        `Залишилось: ${m}:${s<10?'0':''}${s}`;
+
+    timeLeft--;
+}, 1000);
+
+// ВАЖЛИВО для Safari
+document.addEventListener("DOMContentLoaded", renderQuiz);
+</script>
+
+</body>
+</html>

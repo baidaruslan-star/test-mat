@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Відсотки. Середнє значення</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+        
+        #timer { position: sticky; top: 0; background: #87CEEB; color: #b91c1c; padding: 10px; text-align: center; font-weight: bold; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; z-index: 100; }
+        
+        .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .user-info input { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .question-block { margin-bottom: 20px; padding: 15px; border-radius: 8px; border-left: 5px solid #ccc; transition: 0.3s; }
+        .question-text { font-weight: 600; margin-bottom: 10px; }
+        label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; }
+        label:hover { background: #f0f0f0; }
+        
+        .correct-bg { background-color: #dcfce7 !important; border-left-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-left-color: #ef4444 !important; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; color: white; min-width: 150px; }
+        .submit-btn { background: #4f46e5; }
+        .reset-btn { background: #6b7280; }
+        
+        #result-summary { margin-top: 25px; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; display: none; border-radius: 8px; background: #eef2ff; color: #312e81; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="timer">Залишилося часу: 45:00</div>
+    <h1>Тест: Відсотки. Середнє значення</h1>
+
+    <div class="user-info">
+        <label><b>Прізвище та ім'я учня:</b></label>
+        <input type="text" id="studentName" placeholder="Введіть ваше ім'я">
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <div class="btn-group">
+            <button type="button" class="submit-btn" onclick="finishQuiz()">Завершити та відправити</button>
+            <button type="button" class="reset-btn" onclick="resetQuiz()">Скинути тест</button>
+        </div>
+    </form>
+    <div id="result-summary"></div>
+</div>
+
+<script>
+  const questions = [
+    // ПОЧАТКОВИЙ РІВЕНЬ (поняття відсотка та перетворення)
+    { q: "Запишіть 7% у вигляді десяткового дробу.", a: ["0,7", "0,07", "7,0", "0,007"], c: 1 },
+    { q: "Який дріб дорівнює 25%?", a: ["0,25", "2,5", "0,025", "0,5"], c: 0 },
+    { q: "Подайте число 0,12 у вигляді відсотків.", a: ["1,2%", "120%", "0,12%", "12%"], c: 3 },
+
+    // СЕРЕДНІЙ РІВЕНЬ (знаходження відсотка від числа та числа за відсотком)
+    { q: "Знайдіть 10% від числа 150.", a: ["1,5", "15", "50", "1500"], c: 1 },
+    { q: "Знайдіть число, 1% якого дорівнює 4.", a: ["0,4", "40", "400", "4000"], c: 2 },
+    { q: "Сплав містить 20% міді. Скільки міді у 300 кг такого сплаву?", a: ["60 кг", "6 кг", "20 кг", "150 кг"], c: 0 },
+
+    // ДОСТАТНІЙ РІВЕНЬ (текстові задачі на 1-2 дії)
+    { q: "У класі 30 учнів, 40% з них — хлопці. Скільки дівчат у класі?", a: ["12", "18", "15", "20"], c: 1 },
+    { q: "Турист пройшов 12 км, що становить 30% усього шляху. Яка довжина всього шляху?", a: ["40 км", "36 км", "400 км", "25 км"], c: 0 },
+    { q: "Ціна товару становила 200 грн. Її знизили на 15%. Яка нова ціна товару?", a: ["185 грн", "175 грн", "170 грн", "30 грн"], c: 2 },
+
+    // ВИСОКИЙ РІВЕНЬ (комбіновані задачі та логіка)
+    { q: "За перший день розвантажили 35% зерна, за другий — 40%, а за третій — решту 50 тонн. Скільки всього тонн зерна було?", a: ["250 т", "200 т", "150 т", "500 т"], c: 1 },
+    { q: "Площа поля 400 га. Пшеницею засіяли 25% поля, а кукурудзою — 60% решти. Скільки гектарів засіяли кукурудзою?", a: ["240 га", "180 га", "100 га", "120 га"], c: 1 },
+    { q: "Як зміниться число, якщо його спочатку збільшити на 10%, а потім зменшити на 10%?", a: ["Не зміниться", "Збільшиться на 1%", "Зменшиться на 1%", "Зменшиться на 2%"], c: 2 }
+];
+
+
+
+    let timeLeft = 2700; 
+    const timerElement = document.getElementById('timer');
+
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerElement.innerHTML = `Залишилося часу: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("Час вичерпано!");
+            finishQuiz();
+        }
+        timeLeft--;
+    }, 1000);
+
+    function renderQuiz() {
+        const quizContent = document.getElementById('quiz-content');
+        quizContent.innerHTML = '';
+        questions.forEach((item, index) => {
+            let optionsHtml = item.a.map((ans, i) => 
+                `<label><input type="radio" name="q${index}" value="${i}"> ${ans}</label>`
+            ).join('');
+            quizContent.innerHTML += `
+                <div class="question-block" id="block-${index}">
+                    <p class="question-text">${index + 1}. ${item.q}</p>
+                    ${optionsHtml}
+                </div>`;
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const block = document.getElementById(`block-${index}`);
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            block.classList.remove('correct-bg', 'wrong-bg');
+            if (selected) {
+                if (parseInt(selected.value) === item.c) {
+                    score++;
+                    block.classList.add('correct-bg');
+                } else {
+                    block.classList.add('wrong-bg');
+                }
+            } else {
+                block.classList.add('wrong-bg');
+            }
+        });
+        return score;
+    }
+
+    async function finishQuiz() {
+        const name = document.getElementById('studentName').value;
+        if (!name) {
+            alert("Будь ласка, введіть прізвище та ім'я!");
+            return;
+        }
+
+        clearInterval(timerInterval);
+        const score = checkAnswers();
+        const res = document.getElementById('result-summary');
+        res.style.display = 'block';
+        res.innerHTML = `Тест завершено! Ваш результат: ${score} з 12. Дані відправляються...`;
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxcnsBeKNBTjaePCtEg_1VlFdtwuIEnT6LOwa5swQwvxAl50PiAACeriS-LCva3CbRHHQ/exec';
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "student_name": name, "score": score })
+            });
+            res.innerHTML += `<br><span style="color:green">Дані успішно збережено!</span>`;
+        } catch (error) {
+            console.error('Помилка відправки:', error);
+            res.innerHTML += `<br><span style="color:red">Помилка відправки.</span>`;
+        }
+    }
+
+    function resetQuiz() {
+        if(confirm("Ви впевнені, що хочете почати спочатку?")) {
+            location.reload();
+        }
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
+

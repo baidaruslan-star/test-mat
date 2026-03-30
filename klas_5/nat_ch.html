@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Додавання та віднімання натуральних чисел</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+        
+        #timer { position: sticky; top: 0; background: #87CEEB; color: #b91c1c; padding: 10px; text-align: center; font-weight: bold; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; z-index: 100; }
+        
+        .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .user-info input { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .question-block { margin-bottom: 20px; padding: 15px; border-radius: 8px; border-left: 5px solid #ccc; transition: 0.3s; }
+        .question-text { font-weight: 600; margin-bottom: 10px; }
+        label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; }
+        label:hover { background: #f0f0f0; }
+        
+        .correct-bg { background-color: #dcfce7 !important; border-left-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-left-color: #ef4444 !important; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; color: white; min-width: 150px; }
+        .submit-btn { background: #4f46e5; }
+        .reset-btn { background: #6b7280; }
+        
+        #result-summary { margin-top: 25px; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; display: none; border-radius: 8px; background: #eef2ff; color: #312e81; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="timer">Залишилося часу: 45:00</div>
+    <h1>Тест: Додавання та віднімання натуральних чисел</h1>
+
+    <div class="user-info">
+        <label><b>Прізвище та ім'я учня:</b></label>
+        <input type="text" id="studentName" placeholder="Введіть ваше ім'я">
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <div class="btn-group">
+            <button type="button" class="submit-btn" onclick="finishQuiz()">Завершити та відправити</button>
+            <button type="button" class="reset-btn" onclick="resetQuiz()">Скинути тест</button>
+        </div>
+    </form>
+    <div id="result-summary"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Укажіть число сім мільйонів тринадцять тисяч один:", a: ["7 013 010", "7 013 001", "7 130 001", "7 130 100"], c: 1 },
+        { q: "Укажіть число, наступне за числом 5014:", a: ["5013", "5114", "5015", "6014"], c: 2 },
+        { q: "Обчисліть суму: 1734 + 6987", a: ["8621", "8711", "8721", "7721"], c: 2 },
+        { q: "Розв'яжіть рівняння: 307 + x = 2880", a: ["2573", "3187", "2583", "2473"], c: 0 },
+        { q: "Розв'яжіть рівняння: 6312 - x = 2987", a: ["3335", "9299", "3325", "4325"], c: 2 },
+        { q: "Обчисліть найзручнішим способом: 3185 + 476 + 6815 + 224", a: ["10500", "10700", "11000", "10600"], c: 1 },
+        { q: "Обчисліть найзручнішим способом: (9427 + 639) - 427", a: ["9639", "9000", "8639", "9427"], c: 0 },
+        { q: "Три трактористи зорали 99 га. 1-й і 2-й зорали 62 га. Скільки зорав 3-й тракторист?", a: ["37 га", "30 га", "32 га", "27 га"], c: 0 },
+        { q: "1-й і 3-й зорали 67 га, а 3-й зорав 37 га. Скільки зорав 1-й тракторист?", a: ["37 га", "30 га", "32 га", "40 га"], c: 1 },
+        { q: "1-й зорав 30 га, а разом з 2-м вони зорали 62 га. Скільки зорав 2-й тракторист?", a: ["37 га", "30 га", "32 га", "28 га"], c: 2 },
+        { q: "Як зміниться різниця, якщо зменшуване збільшити на 4923, а від'ємник зменшити на 4157?", a: ["Зменшиться на 766", "Збільшиться на 766", "Збільшиться на 9080", "Зменшиться на 9080"], c: 2 },
+       { q: "На третьому складі 56 т вугілля, що на 22 т вугілля менше, ніж на першому, і на 16 т вугілля більше, ніж на другому.	   Скільки тонн вугілля на трьох складах?", a: ["202", "222", "212", "232"], c: 2 },
+    ];
+
+    let timeLeft = 2700; 
+    const timerElement = document.getElementById('timer');
+
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerElement.innerHTML = `Залишилося часу: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("Час вичерпано!");
+            finishQuiz();
+        }
+        timeLeft--;
+    }, 1000);
+
+    function renderQuiz() {
+        const quizContent = document.getElementById('quiz-content');
+        quizContent.innerHTML = '';
+        questions.forEach((item, index) => {
+            let optionsHtml = item.a.map((ans, i) => 
+                `<label><input type="radio" name="q${index}" value="${i}"> ${ans}</label>`
+            ).join('');
+            quizContent.innerHTML += `
+                <div class="question-block" id="block-${index}">
+                    <p class="question-text">${index + 1}. ${item.q}</p>
+                    ${optionsHtml}
+                </div>`;
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const block = document.getElementById(`block-${index}`);
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            block.classList.remove('correct-bg', 'wrong-bg');
+            if (selected) {
+                if (parseInt(selected.value) === item.c) {
+                    score++;
+                    block.classList.add('correct-bg');
+                } else {
+                    block.classList.add('wrong-bg');
+                }
+            } else {
+                block.classList.add('wrong-bg');
+            }
+        });
+        return score;
+    }
+
+    async function finishQuiz() {
+        const name = document.getElementById('studentName').value;
+        if (!name) {
+            alert("Будь ласка, введіть прізвище та ім'я!");
+            return;
+        }
+
+        clearInterval(timerInterval);
+        const score = checkAnswers();
+        const res = document.getElementById('result-summary');
+        res.style.display = 'block';
+        res.innerHTML = `Тест завершено! Ваш результат: ${score} з 12. Дані відправляються...`;
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxcnsBeKNBTjaePCtEg_1VlFdtwuIEnT6LOwa5swQwvxAl50PiAACeriS-LCva3CbRHHQ/exec';
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "student_name": name, "score": score })
+            });
+            res.innerHTML += `<br><span style="color:green">Дані успішно збережено!</span>`;
+        } catch (error) {
+            console.error('Помилка відправки:', error);
+            res.innerHTML += `<br><span style="color:red">Помилка відправки.</span>`;
+        }
+    }
+
+    function resetQuiz() {
+        if(confirm("Ви впевнені, що хочете почати спочатку?")) {
+            location.reload();
+        }
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
+

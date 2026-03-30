@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математичний портал 5-11</title>
+    <style>
+        :root {
+            --math-blue: #2c3e50;
+            --math-accent: #3498db;
+            --paper-bg: #f4f7f9;
+        }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--paper-bg);
+            background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+            background-size: 25px 25px;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        h1 { color: var(--math-blue); text-align: center; margin-bottom: 30px; }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .dropdown { width: 100%; position: relative; }
+
+        .dropbtn {
+            width: 100%; background-color: white; color: var(--math-blue);
+            padding: 18px; font-size: 12px; font-weight: 550;
+            border: 2px solid var(--math-blue); border-radius: 12px;
+            cursor: pointer; text-align: left;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .dropbtn::after { content: '▼'; font-size: 12px; transition: 0.3s; }
+
+        .dropdown.active .dropbtn {
+            background-color: var(--math-blue); color: white;
+            border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+        }
+
+        .dropdown.active .dropbtn::after { transform: rotate(180deg); }
+
+        .dropdown-content {
+            display: none; background: white; width: 100%; box-sizing: border-box;
+            border: 2px solid var(--math-blue); border-top: none;
+            border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
+            z-index: 10;
+        }
+
+        .dropdown.active .dropdown-content { display: block; }
+
+        .dropdown-content a {
+            color: #333; padding: 14px 20px; text-decoration: none;
+            display: block; border-bottom: 1px solid #eee; font-size: 15px;
+        }
+
+        .dropdown-content a:last-child { border-bottom: none; }
+        .dropdown-content a:active { background-color: #f0f0f0; }
+
+        .section-title {
+            grid-column: 1 / -1; margin-top: 20px; font-weight: bold;
+            color: var(--math-accent); border-bottom: 2px solid; padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1><span style="color: var(--math-accent);">∑</span> Математика Онлайн</h1>
+
+<div class="nav-grid">
+    
+    <div class="section-title">Математика (5-6 кл)</div>
+    
+    <div class="dropdown">
+        <button class="dropbtn">Математика 5 клас</button>
+        <div class="dropdown-content">
+            <a href="klas_5/nat_ch.html">Додавання та віднімання натуральних чисел</a>
+            <a href="klas_5/mn_dil_nat_ch.html">Множення та ділення натуральних чисел</a>
+            <a href="klas_5/zv_dr.html">Звичайні дроби</a>
+            <a href="klas_5/dod_vid_des_dr.html">Додавання та віднімання десяткових дробів</a>
+			<a href="klas_5/mn_des_dr.html"> Множення десяткових дробів</a>
+			<a href="klas_5/dil_des_dr.html"> Ділення десяткових дробів</a>
+            <a href="klas_5/vids.html">Відсотки. Середнє значення</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Математика 6 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Подільність чисел</a>
+            <a href="#">Відношення та пропорції</a>
+            <a href="#">Додатні та від'ємні числа</a>
+            <a href="#">Рівняння</a>
+        </div>
+    </div>
+
+    <div class="section-title">Алгебра (7-11 кл)</div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Алгебра 7 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Лінійні рівняння</a>
+            <a href="#">Степінь з натуральним показником</a>
+            <a href="#">Многочлени</a>
+            <a href="#">Формули скороченого множення</a>
+            <a href="#">Функції</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Алгебра 8 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Раціональні вирази</a>
+            <a href="#">Квадратні корені</a>
+            <a href="#">Квадратні рівняння</a>
+            <a href="#">Теорема Вієта</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Алгебра 9 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Нерівності</a>
+            <a href="#">Квадратична функція</a>
+            <a href="#">Числові послідовності</a>
+            <a href="#">Основи комбінаторики</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Алгебра 10 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Функції та властивості</a>
+            <a href="#">Тригонометричні функції</a>
+            <a href="#">Похідна та її застосування</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Алгебра 11 клас</button>
+        <div class="dropdown-content">
+            <a href="alg_11/pok.html">Показникова функція. </a>
+			<a href="#">Показникові рівняння</a>
+			<a href="#">Показникові нерівності</a>
+            <a href="#">Логарифмічна функція</a>
+            <a href="#">Логапифмічні рівняння</a>
+            <a href="#">Логарифмічні нерівності</a>
+			<a href="#">Первісна.Інтеграл</a>
+			<a href="#">Комбінаторика.Теорія ймовірності</a>
+            <a href="#">Елементи статистики</a>
+             
+        </div>
+    </div>
+
+    <div class="section-title">Геометрія (7-11 кл)</div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Геометрія 7 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Елементарні фігури</a>
+            <a href="#">Трикутники</a>
+            <a href="#">Паралельні прямі</a>
+            <a href="#">Коло та круг</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Геометрія 8 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Чотирикутники</a>
+            <a href="#">Подібність трикутників</a>
+            <a href="#">Многокутники. Площі</a>
+            <a href="#">Теорема Піфагора</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Геометрія 9 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Координати на площині</a>
+            <a href="#">Вектори</a>
+            <a href="#">Геометричні перетворення</a>
+            <a href="#">Довжина кола. Площа круга</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Геометрія 10 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Аксіоми стереометрії</a>
+            <a href="#">Паралельність у просторі</a>
+            <a href="#">Перпендикулярність у просторі</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Геометрія 11 клас</button>
+        <div class="dropdown-content">
+            <a href="#">Многогранники</a>
+            <a href="#">Тіла обертання</a>
+            <a href="#">Об'єми та площі поверхонь</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.querySelectorAll('.dropbtn').forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const currentDropdown = button.parentElement;
+            
+            document.querySelectorAll('.dropdown').forEach(d => {
+                if (d !== currentDropdown) d.classList.remove('active');
+            });
+
+            currentDropdown.classList.toggle('active');
+        });
+    });
+
+    window.onclick = () => {
+        document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('active'));
+    };
+</script>
+
+</body>
+</html>
